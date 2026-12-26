@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<title>Termux Sözlüğü // Komut Veritabanı</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="claude:search" content="Termux ve Linux terminal komutlarını kategoriye göre listeleyen, aranabilir, siber/hacker temalı (koyu arka plan, yeşil terminal yazı tipi) bir referans sayfası. Her komutun açıklaması ve kullanım örneği var. Paket yönetimi, dosya işlemleri, ağ, Python, Git, Alpine Linux gibi kategoriler içerir.">
+<style>
+:root{--bg:#04100a;--panel:#0a1f14;--green:#39ff9d;--green-dim:#1a7a4e;--text:#cdeedd;--border:#13412a;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--text);font-family:'Courier New',monospace;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+header{position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);border-bottom:1px solid var(--border);padding:14px 16px;z-index:5}
+h1{color:var(--green);font-size:1.3rem;margin:0 0 10px;text-shadow:0 0 8px rgba(57,255,157,.4)}
+h1 span{color:var(--green-dim)}
+#search{width:100%;padding:10px;background:#031008;border:1px solid var(--green-dim);color:var(--green);font-family:inherit;border-radius:4px;font-size:1rem}
+#search:focus{outline:none;border-color:var(--green)}
+main{padding:12px 16px 40px;max-width:720px;margin:0 auto}
+.cat{margin-top:22px}
+.cat h2{color:var(--green);font-size:1rem;border-bottom:1px dashed var(--border);padding-bottom:6px;letter-spacing:1px}
+.cmd{background:var(--panel);border:1px solid var(--border);border-radius:6px;padding:10px 12px;margin:8px 0}
+.cmd code{color:var(--green);font-weight:bold;word-break:break-all}
+.cmd p{margin:6px 0 0;font-size:.88rem;color:#9fd6bb;line-height:1.4}
+.empty{color:var(--green-dim);text-align:center;margin-top:40px}
+footer{text-align:center;color:var(--green-dim);font-size:.75rem;padding:20px}
+::selection{background:var(--green);color:#000}
+</style>
+</head>
+<body>
+<header>
+<h1>&gt;_ Termux<span>::Sözlük</span></h1>
+<input id="search" placeholder="komut ara... (ör: git, pkg, nmap)" oninput="render()">
+</header>
+<main id="main"></main>
+<footer>Kendi cihazınızda test etmeden kopyala-yapıştır yapmayın_</footer>
+<script>
+const DATA=[
+["📦 Paket Yönetimi",[
+["pkg update -y","Paket listesini internetten tazeler. Her şeye başlamadan önce çalıştırılır."],
+["pkg upgrade -y","Kurulu tüm paketleri en son sürüme günceller."],
+["pkg install <paket>","Belirtilen paketi kurar. Örn: pkg install python"],
+["pkg uninstall <paket>","Paketi sistemden kaldırır."],
+["pkg search <kelime>","İsminde geçen paketleri arar."],
+["pkg list-installed","Kurulu olan tüm paketleri listeler."],
+["apt install <paket>","pkg ile aynı işi yapan alternatif komut."]
+]],
+["📁 Dosya & Dizin",[
+["ls -la","Gizli dosyalar dahil, detaylı dizin listesi gösterir."],
+["cd <klasör>","Belirtilen klasöre geçer. cd .. bir üst klasöre çıkar."],
+["mkdir -p <yol>","İç içe klasörleri tek seferde oluşturur."],
+["rm -rf <klasör>","Klasörü ve içindekileri GERİ ALINAMAZ şekilde siler. Dikkatli kullanın."],
+["cp -r <kaynak> <hedef>","Klasörü, içeriğiyle birlikte kopyalar."],
+["mv <kaynak> <hedef>","Dosya/klasörü taşır veya yeniden adlandırır."],
+["nano <dosya>","Basit bir metin editörüyle dosyayı açar. Kaydetmek: CTRL+O, çıkmak: CTRL+X."],
+["chmod +x <dosya>","Dosyaya çalıştırma izni verir (script'ler için gerekir)."],
+["find . -name \"<isim>\"","Bulunduğunuz yerden başlayarak dosya arar."],
+["tar -xzvf arsiv.tar.gz","Sıkıştırılmış arşivi açar."]
+]],
+["🌐 Ağ","" .length?[]:[]],
+["🌐 Ağ Araçları",[
+["curl -I <url>","Siteye bağlanmadan sadece HTTP başlıklarını gösterir."],
+["wget <url>","Verilen adresten dosya indirir."],
+["ping -c 4 <host>","Hedefe 4 kez bağlantı testi gönderir, gecikmeyi ölçer."],
+["nmap <host>","Hedefteki açık portları tarar. Sadece izniniz olan sistemlerde kullanın."],
+["ifconfig / ip addr","Cihazın ağ/IP bilgilerini gösterir."],
+["ssh <kullanıcı>@<host>","Uzak bir sunucuya güvenli terminal bağlantısı açar."]
+]],
+["🐍 Python",[
+["python3 -m http.server 8000","Bulunduğunuz klasörü 8000 portunda basit bir web sitesi gibi yayınlar."],
+["pip install <paket>","Python kütüphanesi kurar."],
+["python3 <dosya.py>","Belirtilen Python dosyasını çalıştırır."],
+["python3 -m venv ortam","İzole bir Python ortamı oluşturur, kütüphane karışıklığını önler."]
+]],
+["🌳 Git",[
+["git clone <url>","Bir GitHub projesini bilgisayarınıza indirir."],
+["git status","Değişen dosyaları gösterir."],
+["git add . && git commit -m \"mesaj\"","Tüm değişiklikleri kaydeder."],
+["git push","Kaydedilen değişiklikleri GitHub'a gönderir."],
+["git log --oneline","Geçmiş kayıtları kısa biçimde listeler."]
+]],
+["🐧 Alpine / Proot-distro",[
+["pkg install proot-distro","Alpine gibi mini Linux dağıtımlarını kurmak için araç yükler."],
+["proot-distro install alpine","Alpine Linux'u Termux içine kurar."],
+["proot-distro login alpine","Kurulu Alpine'a giriş yapar."],
+["apk add <paket>","Alpine içinde paket kurar (pkg'nin Alpine karşılığı)."],
+["apk update && apk upgrade","Alpine paketlerini günceller."]
+]],
+["💻 Sistem Bilgisi",[
+["neofetch / fastfetch","Cihaz ve sistem bilgisini renkli şekilde gösterir."],
+["top / htop","Çalışan işlemleri ve kaynak kullanımını canlı gösterir. Çıkmak için q."],
+["df -h","Depolama alanı kullanımını gösterir."],
+["whoami","Hangi kullanıcı olduğunuzu söyler."]
+]],
+["🔧 Termux'a Özel","T".length?[
+["termux-setup-storage","Termux'a telefon depolamasına erişim izni verir."],
+["termux-open <dosya>","Dosyayı ilgili uygulamayla açar."],
+["termux-clipboard-get","Panodaki metni terminale getirir."],
+["termux-battery-status","Pil durumu bilgisini JSON olarak verir."],
+["termux-wake-lock","Termux'un arka planda kapanmasını engeller (sunucu açıkken gerekli)."]
+]:[]],
+["🗃️ Metin İşleme",[
+["grep -r \"kelime\" .","Bulunulan klasördeki tüm dosyalarda kelime arar."],
+["history","Daha önce yazdığınız komutları listeler."],
+["echo $PATH","Sistemin komutları nerede aradığını gösterir."],
+["which <komut>","Bir komutun nerede kurulu olduğunu gösterir."]
+]]
+];
+function render(){
+  const q=document.getElementById('search').value.toLowerCase();
+  const main=document.getElementById('main');
+  main.innerHTML='';
+  let found=0;
+  DATA.forEach(([cat,items])=>{
+    if(!items.length)return;
+    const filtered=items.filter(([c,d])=>c.toLowerCase().includes(q)||d.toLowerCase().includes(q)||cat.toLowerCase().includes(q));
+    if(!filtered.length)return;
+    found+=filtered.length;
+    const sec=document.createElement('div');
+    sec.className='cat';
+    sec.innerHTML='<h2>'+cat+'</h2>';
+    filtered.forEach(([c,d])=>{
+      const el=document.createElement('div');
+      el.className='cmd';
+      el.innerHTML='<code>$ '+c.replace(/</g,'&lt;').replace(/>/g,'&gt;')+'</code><p>'+d+'</p>';
+      sec.appendChild(el);
+    });
+    main.appendChild(sec);
+  });
+  if(!found)main.innerHTML='<p class="empty">// sonuç bulunamadı_</p>';
+}
+render();
+</script>
+</body>
+</html>
